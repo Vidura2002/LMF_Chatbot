@@ -1,0 +1,29 @@
+LANKA MILK FOODS — INVENTORY MANAGEMENT POLICY
+Document ID: POL-INV-001 | Version: 3.2 | Effective: January 2024
+
+1. REORDER POINT POLICY
+All perishable products must be reordered when stock falls below the reorder point defined in the product master data. For fresh milk and yogurt products, procurement must be initiated immediately when stock reaches the reorder point given the short shelf life. For UHT and milk powder products with longer shelf life, orders may be batched with weekly procurement cycles. The reorder quantity is calculated based on average daily consumption over the previous 30 days multiplied by the lead time in days plus a safety stock of 20%.
+
+2. STOCK ROTATION — FIFO POLICY
+Lanka Milk Foods strictly enforces First-In-First-Out (FIFO) stock rotation for all dairy products. Products with the earliest manufacture date must be issued first. Warehouse staff must physically arrange stock so that older lots are at the front of storage racks. Violations of FIFO policy must be reported immediately to the warehouse manager.
+
+3. MINIMUM STOCK LEVELS
+Fresh Milk Products: Minimum 3 days supply must be maintained at each warehouse at all times.
+UHT Products: Minimum 30 days supply must be maintained.
+Milk Powder: Minimum 60 days supply must be maintained.
+Ice Cream: Minimum 14 days supply must be maintained.
+Packaging Materials: Minimum 45 days supply must be maintained.
+
+4. EXCESS STOCK POLICY
+Stock exceeding 120% of the standard maximum level must be escalated to the Supply Chain Manager within 24 hours. Excess stock of perishable products with less than 10 days remaining shelf life must be offered to the sales team for promotional pricing immediately.
+
+5. PROCUREMENT AUTHORIZATION
+Purchase orders below LKR 500,000 may be approved by the Warehouse Manager.
+Purchase orders between LKR 500,000 and LKR 5,000,000 require approval from the Supply Chain Manager.
+Purchase orders above LKR 5,000,000 require approval from the Chief Operations Officer.
+
+6. STOCK COUNT POLICY
+Physical inventory counts must be performed monthly for all products. A full annual physical count must be conducted in December each year. Variance greater than 2% must be investigated and documented within 5 business days.
+
+7. DAMAGED AND EXPIRED STOCK
+All expired products must be quarantined immediately and disposed of within 48 hours following proper documentation. Damaged products must be assessed by the Quality Manager within 24 hours of identification. Write-off approvals follow the procurement authorization thresholds.

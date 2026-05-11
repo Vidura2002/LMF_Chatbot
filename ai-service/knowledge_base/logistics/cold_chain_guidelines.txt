@@ -1,0 +1,31 @@
+LANKA MILK FOODS — COLD CHAIN MANAGEMENT GUIDELINES
+Document ID: LOG-CC-001 | Version: 2.3 | Effective: February 2024
+
+1. COLD CHAIN DEFINITION
+The Lanka Milk Foods cold chain refers to the temperature-controlled supply chain that maintains perishable dairy products at the required temperature from the point of production through warehousing, transportation, and delivery to the customer. Any break in the cold chain — even temporary — can lead to product spoilage, safety risks, and financial loss.
+
+2. TEMPERATURE REQUIREMENTS BY PRODUCT CATEGORY
+Fresh Pasteurized Milk: 2°C to 6°C (maximum 8°C for short periods)
+Yogurt: 2°C to 6°C
+Cheese: 2°C to 6°C
+Butter: 2°C to 6°C (retail); -18°C (long-term storage)
+Ice Cream: -18°C or colder at all times
+UHT Milk: Ambient temperature acceptable — maximum 25°C; avoid direct sunlight
+Milk Powder: Ambient — cool and dry, maximum 25°C, RH below 65%
+
+3. COLD STORAGE FACILITY REQUIREMENTS
+All cold storage facilities must maintain continuous temperature monitoring with automated alerts. Temperature sensors must be calibrated every 6 months. Backup power (generator) must be available and tested monthly. Door seals must be inspected weekly. Evaporator coils must be defrosted according to manufacturer schedule. Temperature logs must be recorded every 2 hours and retained for minimum 3 years.
+
+4. REFRIGERATED TRANSPORT REQUIREMENTS
+All vehicles transporting fresh dairy products must have pre-cooled refrigerated compartments at the correct temperature before loading. Temperature must be verified and documented at departure and arrival. Maximum transport time for fresh milk from warehouse to retail is 4 hours. If vehicle refrigeration fails in transit, the supplier must be contacted immediately, and products assessed for temperature exceedance.
+
+5. TEMPERATURE EXCEEDANCE RESPONSE PROTOCOL
+Minor Exceedance (temperature above limit by up to 2°C for less than 1 hour): Document the incident. Assess product. Continue distribution if quality check passes.
+Moderate Exceedance (above limit by 2-4°C or for 1-4 hours): Quarantine affected lot. Conduct microbiological testing before release. Notify Quality Manager.
+Severe Exceedance (above limit by more than 4°C or for more than 4 hours): Reject and dispose of affected products. File Supplier Non-Conformance Report. Notify Supply Chain Manager and Quality Director.
+
+6. LAST-MILE COLD CHAIN
+Lanka Milk Foods partners with Lanka Refrigerated Logistics for all cold chain deliveries. Delivery vehicles must carry portable temperature data loggers. All temperature data must be uploaded to the tracking system within 2 hours of delivery completion. Customer temperature checks at point of receipt are mandatory for hotel and institutional customers.
+
+7. SEASONAL CONSIDERATIONS
+During Sri Lanka's hot season (March–May), additional cold chain checks must be implemented. Delivery routes during these months must prioritize shorter transit times. Consider increasing delivery frequency to reduce holding time at ambient temperatures. Monitor cold storage temperatures every hour during hot season.

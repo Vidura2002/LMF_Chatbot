@@ -1,0 +1,51 @@
+LANKA MILK FOODS — STANDARD OPERATING PROCEDURE
+SOP ID: SOP-WH-002 | Title: Goods Receiving and Acceptance | Version: 2.1
+
+PURPOSE
+This SOP defines the procedure for receiving, inspecting, and accepting goods at Lanka Milk Foods warehouses to ensure product quality, traceability, and inventory accuracy.
+
+SCOPE
+Applies to all incoming goods at all Lanka Milk Foods warehouse locations including Colombo Central, Kandy Regional, Galle Southern Hub, Jaffna Northern Depot, and Colombo Port Logistics Hub.
+
+PROCEDURE
+
+Step 1 — Pre-Arrival Verification
+- Verify that a valid approved Purchase Order exists for the incoming delivery.
+- Cross-check expected delivery date with the shipment tracking system.
+- Ensure adequate cold storage capacity is available for chilled or frozen products before arrival.
+- Alert the warehouse manager if cold storage is at more than 90% capacity.
+
+Step 2 — Vehicle Inspection (Cold Chain Products)
+- Record the refrigerated vehicle registration number and carrier name.
+- Check vehicle temperature log — must be between 2°C and 8°C for fresh dairy, -18°C to -15°C for frozen.
+- If vehicle temperature exceeds thresholds, reject the delivery and contact the supplier immediately.
+- Take photographs of temperature logs for all cold chain deliveries.
+
+Step 3 — Physical Inspection
+- Count all cartons/units against the delivery note.
+- Check for damaged, leaking, or swollen packaging — reject any damaged units.
+- Verify product lot numbers and manufacture dates against the delivery note.
+- Sample-check 5% of units for packaging integrity.
+
+Step 4 — Expiry Date Verification
+- For fresh milk products: reject any lot with less than 5 days remaining shelf life.
+- For yogurt products: reject any lot with less than 7 days remaining shelf life.
+- For UHT products: reject any lot with less than 180 days remaining shelf life.
+- For milk powder: reject any lot with less than 270 days remaining shelf life.
+- Record accepted expiry dates in the inventory management system within 1 hour of acceptance.
+
+Step 5 — System Entry
+- Enter received quantities in the inventory management system using the corresponding Purchase Order number.
+- Generate lot numbers if not provided by the supplier.
+- Print and attach barcode labels to each pallet.
+- Update the stock movement records with receipt type and quantity.
+
+Step 6 — Storage Assignment
+- Assign storage location based on product type and available cold storage zones.
+- Place products at the back of existing stock to maintain FIFO order.
+- Cold chain products must be in approved cold storage within 30 minutes of receipt.
+
+DOCUMENTATION
+- Goods Received Note must be signed by receiving supervisor.
+- Temperature records must be retained for 3 years for cold chain products.
+- Any rejections must be documented on the Supplier Non-Conformance Report.

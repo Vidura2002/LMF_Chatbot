@@ -1,0 +1,41 @@
+LANKA MILK FOODS — DAIRY PRODUCT QUALITY STANDARDS
+Document ID: QMS-STD-001 | Version: 4.0 | Issued: March 2024
+
+1. FRESH PASTEURIZED MILK STANDARDS
+Temperature Requirements: Fresh pasteurized milk must be maintained at 2°C to 6°C throughout the supply chain. Product with internal temperature exceeding 8°C for more than 30 minutes must be quarantined pending quality assessment.
+Shelf Life Standards: Full cream pasteurized milk — 7 days from pasteurization date. Toned milk — 7 days from pasteurization date. Flavored milk — 10 days from manufacture.
+Microbiological Standards: Total plate count must not exceed 50,000 CFU/ml at time of dispatch. Coliform count must be absent or below detection limit.
+Physical Standards: No visible separation, discoloration, or off-odors. pH must be between 6.6 and 6.8.
+
+2. YOGURT QUALITY STANDARDS
+Temperature: Set yogurt and stirred yogurt must be stored at 2°C to 6°C.
+Shelf Life: Plain set yogurt — 14 days. Fruit flavored stirred yogurt — 21 days. Probiotic yogurt — 28 days from manufacture.
+Probiotic Count: Probiotic yogurt must contain minimum 10^6 CFU/g of live and active cultures at time of consumption.
+Physical Standards: Smooth texture without excessive syneresis. pH between 4.2 and 4.6.
+
+3. CHEESE QUALITY STANDARDS
+Temperature: All cheese must be stored at 2°C to 6°C. No temperature abuse allowed.
+Shelf Life: Cheddar cheese — 90 days from manufacture. Processed cheese slices — 60 days. Cream cheese — 30 days.
+Physical Standards: No mold growth on cut surfaces. Natural rind on aged varieties must be intact.
+
+4. BUTTER AND CREAM STANDARDS
+Temperature: Butter must be stored at 2°C to 6°C in retail and at -18°C for long-term bulk storage.
+Shelf Life: Unsalted butter — 60 days refrigerated. Salted butter — 90 days refrigerated. Cream — 14 days from manufacture.
+
+5. UHT MILK STANDARDS
+Shelf Life: UHT full cream and skim milk — 9 months from manufacture when stored below 25°C.
+Storage: UHT products must not be exposed to temperatures above 30°C. Avoid direct sunlight.
+Post-Opening: Once opened, UHT milk must be refrigerated and consumed within 5 days.
+
+6. MILK POWDER STANDARDS
+Shelf Life: Full cream milk powder — 12 months in sealed packaging. Skim milk powder — 18 months.
+Moisture Control: Milk powder must be stored in a cool, dry environment. Relative humidity in storage must not exceed 65%.
+Reconstitution: Milk powder must dissolve completely without lumps when reconstituted per instructions.
+
+7. ICE CREAM STANDARDS
+Temperature: Ice cream must be maintained at -18°C or colder throughout the supply chain.
+Shelf Life: 6 months from manufacture date when stored at -18°C or below.
+Temperature Abuse: Any ice cream showing signs of partial thawing (ice crystals on interior, softened texture) must be quarantined and assessed. Never refreeze thawed ice cream.
+
+8. FOOD SAFETY AND REGULATORY COMPLIANCE
+All Lanka Milk Foods products must comply with Sri Lanka Standards Institute (SLSI) standards and the Food (Amendment) Act requirements. Products destined for export must additionally comply with destination country food safety regulations. All dairy processing facilities maintain HACCP certification and undergo annual third-party food safety audits.

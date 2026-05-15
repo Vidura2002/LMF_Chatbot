@@ -67,12 +67,12 @@ def intent_detection_node(state: GraphState) -> GraphState:
     # Sanitize input — strip any potential injection attempts
     clean_query = _sanitize_input(state.user_message)
 
-    # Build conversation context summary (last 2 turns only to avoid prompt bloat)
+    # Build conversation context summary (last 4 turns for better follow-up understanding)
     history_summary = ""
     if state.conversation_history:
-        recent = state.conversation_history[-4:]  # last 2 turns
+        recent = state.conversation_history[-8:]  # last 4 turns
         history_summary = " | ".join(
-            f"{m.role}: {m.content[:100]}" for m in recent
+            f"{m.role}: {m.content[:200]}" for m in recent
         )
 
     prompt = INTENT_CLASSIFICATION_PROMPT.format(

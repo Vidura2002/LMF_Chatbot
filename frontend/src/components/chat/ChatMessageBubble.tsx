@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { Bot, User, Database, FileText, Layers, ChevronDown, ChevronUp, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 import type { ChatMessage } from '../../types';
@@ -34,13 +36,65 @@ export function ChatMessageBubble({ message }: Props) {
         {/* Message bubble */}
         <div
           className={clsx(
-            'px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap',
+            'px-4 py-3 rounded-2xl text-sm leading-relaxed',
             isAssistant
               ? 'bg-gray-800 text-gray-100 rounded-tl-md'
               : 'bg-emerald-600 text-white rounded-tr-md',
           )}
         >
-          {message.content}
+          {isAssistant ? (
+            <div className="markdown-content">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  // Tables
+                  table: ({ children }) => (
+                    <div className="overflow-x-auto my-3 rounded-lg border border-gray-700">
+                      <table className="w-full text-xs">{children}</table>
+                    </div>
+                  ),
+                  thead: ({ children }) => (
+                    <thead className="bg-gray-700/60 text-gray-300">{children}</thead>
+                  ),
+                  tbody: ({ children }) => (
+                    <tbody className="divide-y divide-gray-700/50">{children}</tbody>
+                  ),
+                  tr: ({ children }) => (
+                    <tr className="hover:bg-gray-700/30 transition-colors">{children}</tr>
+                  ),
+                  th: ({ children }) => (
+                    <th className="px-3 py-2 text-left font-semibold text-gray-200 whitespace-nowrap">{children}</th>
+                  ),
+                  td: ({ children }) => (
+                    <td className="px-3 py-2 text-gray-300 whitespace-nowrap">{children}</td>
+                  ),
+                  // Headings
+                  h1: ({ children }) => <h1 className="text-base font-bold text-white mt-3 mb-2">{children}</h1>,
+                  h2: ({ children }) => <h2 className="text-sm font-bold text-white mt-3 mb-1.5">{children}</h2>,
+                  h3: ({ children }) => <h3 className="text-sm font-semibold text-emerald-400 mt-2 mb-1">{children}</h3>,
+                  // Lists
+                  ul: ({ children }) => <ul className="list-disc list-inside my-1.5 space-y-0.5">{children}</ul>,
+                  ol: ({ children }) => <ol className="list-decimal list-inside my-1.5 space-y-0.5">{children}</ol>,
+                  li: ({ children }) => <li className="text-gray-200">{children}</li>,
+                  // Inline
+                  strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
+                  em: ({ children }) => <em className="text-gray-300 italic">{children}</em>,
+                  // Paragraphs
+                  p: ({ children }) => <p className="my-1.5">{children}</p>,
+                  // Code
+                  code: ({ children }) => (
+                    <code className="bg-gray-700/50 text-emerald-400 px-1 py-0.5 rounded text-xs">{children}</code>
+                  ),
+                  // Horizontal rules
+                  hr: () => <hr className="border-gray-700 my-3" />,
+                }}
+              >
+                {message.content}
+              </ReactMarkdown>
+            </div>
+          ) : (
+            <span className="whitespace-pre-wrap">{message.content}</span>
+          )}
         </div>
 
         {/* Metadata row */}
@@ -97,3 +151,4 @@ export function ChatMessageBubble({ message }: Props) {
     </div>
   );
 }
+

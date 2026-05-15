@@ -21,13 +21,15 @@ def db_retrieval_node(state: GraphState) -> GraphState:
     """
     Route to the appropriate database query based on detected intent.
     All queries are parameterized — no raw SQL from user input.
+    Passes conversation history for follow-up context preservation.
     """
     intent = state.detected_intent
     query = state.user_message
     wh = state.warehouse_context  # may restrict results to one warehouse
+    history = state.conversation_history  # for follow-up context
 
     try:
-        context = _route_db_query(intent, query, wh)
+        context = _route_db_query(intent, query, wh, history)
         logger.info(f"DB retrieval complete for intent={intent}, chars={len(context)}")
         return GraphState(**{**state.model_dump(), "db_context": context})
 
@@ -40,8 +42,14 @@ def db_retrieval_node(state: GraphState) -> GraphState:
         })
 
 
-def _route_db_query(intent: str, query: str, warehouse_id: str | None) -> str:
-    """Map intent category to the appropriate database service function."""
+def _route_db_query(
+    intent: str,
+    query: str,
+    warehouse_id: str | None,
+    history: list | None = None,
+) -> str:
+    """Map intent category to the appropriate database service function.
+    Uses conversation history to preserve context from prior turns."""
     intent_enum = IntentCategory(intent) if isinstance(intent, str) else intent
 
     if intent_enum == IntentCategory.STOCK_QUERY:
@@ -58,7 +66,20 @@ def _route_db_query(intent: str, query: str, warehouse_id: str | None) -> str:
         return db.get_low_stock_products(warehouse_id)
 
     elif intent_enum == IntentCategory.EXPIRY_CHECK:
-        days = _extract_days_hint(query, default=30)
+        # Try extracting days from current query first
+        days = _extract_days_hint(query, default=None)
+        if days is None:
+            # Fall back to conversation history for follow-up queries
+            days = _extract_days_from_history(history) or 30
+        # Also check for product-specific expiry queries
+        product_hint = _extract_product_hint(query)
+        specific = _extract_quoted_or_named_product(query)
+        product_search = specific or product_hint
+        if product_search:
+            # Get expiry for specific product with the right time window
+            result = db.get_expiry_alerts(days, warehouse_id)
+            product_stock = db.get_stock_for_product(product_search)
+            return f"{result}\n\n{product_stock}"
         return db.get_expiry_alerts(days, warehouse_id)
 
     elif intent_enum == IntentCategory.WAREHOUSE_STATUS:
@@ -211,8 +232,9 @@ def _extract_supplier_hint(query: str) -> str | None:
     return None
 
 
-def _extract_days_hint(query: str, default: int = 30) -> int:
-    """Extract day count from natural language: 'next 7 days', 'within a week', etc."""
+def _extract_days_hint(query: str, default: int | None = 30) -> int | None:
+    """Extract day count from natural language: 'next 7 days', 'within a week', etc.
+    Returns None if no time hint found and default is None."""
     import re
     patterns = [
         (r'\b(\d+)\s*days?\b', lambda m: int(m.group(1))),
@@ -227,3 +249,19 @@ def _extract_days_hint(query: str, default: int = 30) -> int:
         if match:
             return extractor(match)
     return default
+
+
+def _extract_days_from_history(history: list | None) -> int | None:
+    """Scan recent conversation history for a time constraint (e.g., '7 days').
+    Used to preserve context in follow-up queries like 'how about toned milk'
+    when the user previously asked about '7 days'."""
+    if not history:
+        return None
+    # Check the last 6 messages (3 turns) for time hints
+    recent = history[-6:] if len(history) > 6 else history
+    for msg in reversed(recent):
+        content = msg.content if hasattr(msg, 'content') else str(msg)
+        result = _extract_days_hint(content, default=None)
+        if result is not None:
+            return result
+    return None

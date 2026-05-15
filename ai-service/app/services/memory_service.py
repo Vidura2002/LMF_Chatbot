@@ -64,11 +64,16 @@ def purge_expired_sessions() -> int:
 
 
 def format_history_for_prompt(history: list[ChatMessage]) -> str:
-    """Convert message history to a formatted string for prompt injection."""
+    """Convert message history to a formatted string for prompt injection.
+    Includes the last 6 turns (12 messages) with up to 300 chars per message
+    to provide rich context for follow-up queries."""
     if not history:
         return ""
+    # Use last 12 messages (6 turns) for richer conversational context
+    recent = history[-12:] if len(history) > 12 else history
     lines = ["Previous conversation:"]
-    for msg in history:
+    for msg in recent:
         role_label = "User" if msg.role == "user" else "Assistant"
-        lines.append(f"{role_label}: {msg.content}")
+        content = msg.content[:300] + "..." if len(msg.content) > 300 else msg.content
+        lines.append(f"{role_label}: {content}")
     return "\n".join(lines)

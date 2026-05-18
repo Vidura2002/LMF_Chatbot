@@ -81,7 +81,6 @@ def _route_db_query(
             product_stock = db.get_stock_for_product(product_search)
             return f"{result}\n\n{product_stock}"
         return db.get_expiry_alerts(days, warehouse_id)
-
     elif intent_enum == IntentCategory.WAREHOUSE_STATUS:
         return db.get_warehouse_summary()
 
@@ -93,17 +92,44 @@ def _route_db_query(
         product_hint = _extract_product_hint(query)
         return db.get_stock_movements(product_hint)
 
+    elif intent_enum == IntentCategory.SHIPMENT_TRACKING:
+        tracking_hint = _extract_tracking_hint(query)
+        return db.get_shipment_status(tracking_hint)
+
     elif intent_enum == IntentCategory.PROCUREMENT_STATUS:
         return db.get_procurement_status()
 
     elif intent_enum == IntentCategory.ANALYTICS_SUMMARY:
         return db.get_analytics_dashboard()
 
-    elif intent_enum in (IntentCategory.RESTOCK_RECOMMENDATION, IntentCategory.RISK_ANALYSIS):
-        # Hybrid — retrieve both low-stock and expiry data
+    elif intent_enum == IntentCategory.STOCK_TRANSFER:
+        # Extract transfer parameters from natural language
+        product, source, dest, qty = _extract_transfer_params(query)
+        if product and source and dest and qty:
+            return db.simulate_stock_transfer(product, source, dest, qty)
+        # Fallback: if we can't parse all params, provide helpful context
+        return (
+            "To simulate a stock transfer, I need:\n"
+            "  - Product name (e.g., Fresh Milk 1L)\n"
+            "  - Source warehouse (e.g., Colombo)\n"
+            "  - Destination warehouse (e.g., Kandy)\n"
+            "  - Quantity to transfer\n\n"
+            "Example: 'Move 100 units of Fresh Milk from Colombo to Kandy'\n\n"
+            + db.get_inventory_summary(warehouse_id)
+        )
+
+    elif intent_enum == IntentCategory.RESTOCK_RECOMMENDATION:
+        # Combine low stock + expiry + demand forecast
+        low_stock = db.get_low_stock_products(warehouse_id)
+        forecast = db.get_reorder_forecast(warehouse_id)
+        return f"{low_stock}\n\n{forecast}"
+
+    elif intent_enum == IntentCategory.RISK_ANALYSIS:
+        # Combine expiry + waste + low stock for full risk picture
         low_stock = db.get_low_stock_products(warehouse_id)
         expiry = db.get_expiry_alerts(30, warehouse_id)
-        return f"{low_stock}\n\n{expiry}"
+        waste = db.get_waste_report()
+        return f"{low_stock}\n\n{expiry}\n\n{waste}"
 
     else:
         return db.get_inventory_summary(warehouse_id)
@@ -265,3 +291,67 @@ def _extract_days_from_history(history: list | None) -> int | None:
         if result is not None:
             return result
     return None
+
+
+def _extract_tracking_hint(query: str) -> str | None:
+    """Extract a tracking number from the query, if present."""
+    import re
+    # Match patterns like TRK-xxx, SHIP-xxx, or alphanumeric tracking IDs
+    m = re.search(r'\b(TRK[-\w]+|SHIP[-\w]+|[A-Z]{2,4}-\d{4,}[-\w]*)\b', query, re.IGNORECASE)
+    return m.group(1) if m else None
+
+
+# Well-known LMF warehouse name patterns for extraction
+_WAREHOUSE_TERMS = [
+    "colombo central", "colombo port", "galle", "kandy", "jaffna",
+    "colombo", "southern", "northern", "regional",
+]
+
+
+def _extract_transfer_params(query: str) -> tuple[str | None, str | None, str | None, int | None]:
+    """Extract (product, source_warehouse, dest_warehouse, quantity) from natural language.
+    Handles patterns like:
+      - 'move 100 units of Fresh Milk from Colombo to Kandy'
+      - 'transfer 50 yogurt from Galle warehouse to Colombo'
+    """
+    import re
+    q = query.lower()
+
+    # Extract quantity
+    qty = None
+    qty_match = re.search(r'(\d+)\s*(?:units?|packs?|cases?|litres?|kg)?', q)
+    if qty_match:
+        qty = int(qty_match.group(1))
+
+    # Extract source and destination using "from X to Y" pattern
+    source = None
+    dest = None
+    from_to = re.search(r'from\s+(.+?)\s+to\s+(.+?)(?:\s*$|\s*\?|\s*\.)', q)
+    if from_to:
+        source_text = from_to.group(1).strip()
+        dest_text = from_to.group(2).strip()
+        # Match against known warehouse names
+        for wh in _WAREHOUSE_TERMS:
+            if wh in source_text and not source:
+                source = wh
+            if wh in dest_text and not dest:
+                dest = wh
+
+    # Extract product — try named product first, then product terms
+    product = None
+    # Remove the "from...to..." part to isolate product
+    clean_q = re.sub(r'from\s+.+?to\s+.+', '', q)
+    clean_q = re.sub(r'\d+\s*(?:units?|packs?|cases?|litres?|kg)?', '', clean_q)
+    clean_q = re.sub(r'(?:move|transfer|relocate|send|ship)\s*', '', clean_q).strip()
+    # Check against known product terms
+    for term in _PRODUCT_TERMS:
+        if term in clean_q:
+            product = term
+            break
+    # If no known term, try to extract remaining text as product name
+    if not product:
+        remaining = re.sub(r'\b(?:of|the|some|a|an)\b', '', clean_q).strip()
+        if remaining and len(remaining) > 2:
+            product = remaining
+
+    return product, source, dest, qty

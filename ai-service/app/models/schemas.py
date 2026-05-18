@@ -26,6 +26,7 @@ class IntentCategory(str, Enum):
     PROCUREMENT_STATUS = "procurement_status"
     SHIPMENT_TRACKING = "shipment_tracking"
     ANALYTICS_SUMMARY = "analytics_summary"
+    STOCK_TRANSFER = "stock_transfer"
     # Vector-backed intents
     POLICY_QUERY = "policy_query"
     SOP_QUERY = "sop_query"
@@ -50,6 +51,7 @@ INTENT_SOURCE_MAP: dict[IntentCategory, RetrievalSource] = {
     IntentCategory.PROCUREMENT_STATUS: RetrievalSource.DATABASE,
     IntentCategory.SHIPMENT_TRACKING: RetrievalSource.DATABASE,
     IntentCategory.ANALYTICS_SUMMARY: RetrievalSource.DATABASE,
+    IntentCategory.STOCK_TRANSFER: RetrievalSource.DATABASE,
     IntentCategory.POLICY_QUERY: RetrievalSource.VECTOR,
     IntentCategory.SOP_QUERY: RetrievalSource.VECTOR,
     IntentCategory.QUALITY_STANDARDS: RetrievalSource.VECTOR,

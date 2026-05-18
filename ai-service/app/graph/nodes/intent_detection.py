@@ -36,6 +36,7 @@ DATABASE INTENTS (use live inventory data):
 - procurement_status: questions about purchase orders, procurement, ordering status
 - shipment_tracking: questions about deliveries, shipments, tracking
 - analytics_summary: requests for inventory dashboard, summaries, KPIs, reports
+- stock_transfer: requests to transfer, move, or relocate stock between warehouses (e.g., "move 100 units from Colombo to Kandy")
 
 VECTOR INTENTS (use company document knowledge base):
 - policy_query: questions about inventory policies, procurement guidelines, rules

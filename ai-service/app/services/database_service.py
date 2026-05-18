@@ -382,3 +382,251 @@ def get_analytics_dashboard() -> str:
         f"  Items Expiring Within 30 Days: {expiry['expiry_count']}\n"
         f"  Open Procurement Orders: {pending['pending_orders']}"
     )
+
+
+# ============================================================
+# SHIPMENT TRACKING
+# ============================================================
+
+def get_shipment_status(tracking_number: Optional[str] = None) -> str:
+    """Active shipments with tracking details, carrier, and ETA."""
+    where = "WHERE st.tracking_number ILIKE :search" if tracking_number else "WHERE st.status NOT IN ('delivered', 'cancelled')"
+    params = {"search": f"%{tracking_number}%"} if tracking_number else {}
+    sql = f"""
+        SELECT
+            st.tracking_number, st.carrier,
+            st.origin_location,
+            w.name AS destination_warehouse,
+            st.shipment_date, st.estimated_arrival, st.actual_arrival,
+            st.status,
+            (st.estimated_arrival - CURRENT_DATE) AS days_until_arrival,
+            po.order_number,
+            s.name AS supplier_name,
+            st.notes
+        FROM shipment_tracking st
+        JOIN warehouses w ON w.id = st.destination_warehouse_id
+        LEFT JOIN procurement_orders po ON po.id = st.procurement_order_id
+        LEFT JOIN suppliers s ON s.id = po.supplier_id
+        {where}
+        ORDER BY st.estimated_arrival ASC
+        LIMIT 20
+    """
+    rows = _execute(sql, params)
+    if not rows:
+        return "No active shipments found." if not tracking_number else f"No shipments found matching '{tracking_number}'."
+    lines = ["Shipment Tracking:"]
+    for r in rows:
+        days = f" | ETA: {r['days_until_arrival']} days" if r['days_until_arrival'] is not None else ""
+        supplier = f" | Supplier: {r['supplier_name']}" if r['supplier_name'] else ""
+        po = f" | PO: {r['order_number']}" if r['order_number'] else ""
+        lines.append(
+            f"  [{r['status'].upper()}] {r['tracking_number']} | "
+            f"Carrier: {r['carrier'] or 'N/A'} | "
+            f"From: {r['origin_location'] or 'N/A'} → To: {r['destination_warehouse']} | "
+            f"Shipped: {r['shipment_date']}{days}{supplier}{po}"
+        )
+    return "\n".join(lines)
+
+
+# ============================================================
+# WASTE & SPOILAGE REPORT
+# ============================================================
+
+def get_waste_report(days_back: int = 90) -> str:
+    """Report on disposed/expired stock and spoilage movements."""
+    # 1. Expired or disposed batches from expiry_records
+    sql_expired = """
+        SELECT
+            p.name, p.sku, p.unit_cost,
+            w.name AS warehouse_name,
+            er.lot_number, er.quantity, er.expiry_date, er.status
+        FROM expiry_records er
+        JOIN products p ON p.id = er.product_id
+        JOIN warehouses w ON w.id = er.warehouse_id
+        WHERE (er.status = 'disposed' OR (er.status = 'active' AND er.expiry_date < CURRENT_DATE))
+          AND er.expiry_date >= CURRENT_DATE - INTERVAL ':days days'
+        ORDER BY er.expiry_date DESC
+        LIMIT 30
+    """
+    # 2. Spoilage movements from stock_movements
+    sql_spoilage = """
+        SELECT
+            p.name, p.sku, p.unit_cost,
+            w.name AS warehouse_name,
+            sm.quantity, sm.lot_number, sm.created_at, sm.notes
+        FROM stock_movements sm
+        JOIN products p ON p.id = sm.product_id
+        JOIN warehouses w ON w.id = sm.warehouse_id
+        WHERE sm.movement_type = 'spoilage'
+          AND sm.created_at >= CURRENT_DATE - INTERVAL ':days days'
+        ORDER BY sm.created_at DESC
+        LIMIT 20
+    """
+    expired_rows = _execute(sql_expired, {"days": days_back})
+    spoilage_rows = _execute(sql_spoilage, {"days": days_back})
+
+    if not expired_rows and not spoilage_rows:
+        return f"No waste or spoilage records found in the last {days_back} days."
+
+    lines = [f"Waste & Spoilage Report (Last {days_back} Days):"]
+
+    if expired_rows:
+        total_expired_units = sum(r['quantity'] for r in expired_rows)
+        total_expired_value = sum(r['quantity'] * float(r['unit_cost']) for r in expired_rows if r['unit_cost'])
+        lines.append(f"\n  Expired/Disposed Batches: {len(expired_rows)} records | Total Units: {total_expired_units} | Estimated Loss: LKR {total_expired_value:,.2f}")
+        for r in expired_rows:
+            loss = f" | Loss: LKR {r['quantity'] * float(r['unit_cost']):,.2f}" if r['unit_cost'] else ""
+            lines.append(
+                f"    {r['name']} ({r['sku']}) | Lot: {r['lot_number']} | "
+                f"Qty: {r['quantity']} | Expired: {r['expiry_date']} | "
+                f"Status: {r['status']} | Warehouse: {r['warehouse_name']}{loss}"
+            )
+
+    if spoilage_rows:
+        total_spoiled_units = sum(r['quantity'] for r in spoilage_rows)
+        total_spoiled_value = sum(r['quantity'] * float(r['unit_cost']) for r in spoilage_rows if r['unit_cost'])
+        lines.append(f"\n  Spoilage Movements: {len(spoilage_rows)} records | Total Units: {total_spoiled_units} | Estimated Loss: LKR {total_spoiled_value:,.2f}")
+        for r in spoilage_rows:
+            notes = f" | Notes: {r['notes']}" if r['notes'] else ""
+            lines.append(
+                f"    {r['name']} ({r['sku']}) | Qty: {r['quantity']} | "
+                f"Date: {r['created_at'].strftime('%Y-%m-%d') if hasattr(r['created_at'], 'strftime') else r['created_at']} | "
+                f"Warehouse: {r['warehouse_name']}{notes}"
+            )
+
+    return "\n".join(lines)
+
+
+# ============================================================
+# STOCK TRANSFER SIMULATION (Read-Only)
+# ============================================================
+
+def simulate_stock_transfer(
+    product_name: str,
+    source_warehouse: str,
+    dest_warehouse: str,
+    quantity: int,
+) -> str:
+    """Simulate a stock transfer between warehouses without modifying data.
+    Validates availability and shows before/after projections."""
+    # Find product
+    sql_product = """
+        SELECT p.id, p.name, p.sku, p.unit_of_measure, p.reorder_point
+        FROM products p WHERE p.name ILIKE :name OR p.sku ILIKE :name LIMIT 1
+    """
+    products = _execute(sql_product, {"name": f"%{product_name}%"})
+    if not products:
+        return f"Product '{product_name}' not found in the system."
+    product = products[0]
+
+    # Get source warehouse stock
+    sql_stock = """
+        SELECT w.name AS warehouse_name, w.id AS warehouse_id,
+               COALESCE(SUM(i.quantity_available), 0) AS available
+        FROM warehouses w
+        LEFT JOIN inventory i ON i.warehouse_id = w.id AND i.product_id = :pid
+        WHERE w.name ILIKE :wh_name
+        GROUP BY w.id, w.name
+        LIMIT 1
+    """
+    source = _execute(sql_stock, {"pid": product["id"], "wh_name": f"%{source_warehouse}%"})
+    dest = _execute(sql_stock, {"pid": product["id"], "wh_name": f"%{dest_warehouse}%"})
+
+    if not source:
+        return f"Source warehouse '{source_warehouse}' not found."
+    if not dest:
+        return f"Destination warehouse '{dest_warehouse}' not found."
+
+    src = source[0]
+    dst = dest[0]
+    src_available = int(src['available'])
+    dst_available = int(dst['available'])
+
+    lines = [f"Stock Transfer Simulation — {product['name']} ({product['sku']}):"]
+    lines.append(f"  Transfer: {quantity} {product['unit_of_measure']} from {src['warehouse_name']} → {dst['warehouse_name']}")
+    lines.append("")
+
+    if quantity > src_available:
+        lines.append(f"  TRANSFER BLOCKED: Insufficient stock at {src['warehouse_name']}.")
+        lines.append(f"  Available: {src_available} {product['unit_of_measure']} | Requested: {quantity}")
+        lines.append(f"  Maximum transferable: {src_available} {product['unit_of_measure']}")
+        return "\n".join(lines)
+
+    src_after = src_available - quantity
+    dst_after = dst_available + quantity
+
+    lines.append(f"  TRANSFER FEASIBLE")
+    lines.append(f"  {src['warehouse_name']}: {src_available} → {src_after} {product['unit_of_measure']}")
+    lines.append(f"  {dst['warehouse_name']}: {dst_available} → {dst_after} {product['unit_of_measure']}")
+
+    if src_after < product['reorder_point']:
+        lines.append(f"  WARNING: Source warehouse would drop below reorder point ({product['reorder_point']})")
+
+    return "\n".join(lines)
+
+
+# ============================================================
+# DEMAND FORECASTING / REORDER PREDICTION
+# ============================================================
+
+def get_reorder_forecast(warehouse_id: Optional[str] = None) -> str:
+    """Estimate days until stockout based on recent consumption patterns.
+    Uses stock movement history (issues, spoilage) over last 30 days."""
+    where = "AND sm.warehouse_id = :wh_id" if warehouse_id else ""
+    params = {"wh_id": warehouse_id} if warehouse_id else {}
+    sql = """
+        SELECT
+            p.name, p.sku, p.unit_of_measure, p.reorder_point, p.reorder_quantity,
+            w.name AS warehouse_name,
+            i.quantity_available AS current_stock,
+            s.name AS supplier_name,
+            s.payment_terms AS lead_time_days,
+            COALESCE(consumption.daily_usage, 0) AS avg_daily_usage
+        FROM inventory i
+        JOIN products p ON p.id = i.product_id
+        JOIN warehouses w ON w.id = i.warehouse_id
+        LEFT JOIN suppliers s ON s.id = p.supplier_id
+        LEFT JOIN LATERAL (
+            SELECT
+                COALESCE(SUM(sm.quantity)::FLOAT / NULLIF(GREATEST(
+                    (CURRENT_DATE - MIN(sm.created_at::date)), 1
+                ), 0), 0) AS daily_usage
+            FROM stock_movements sm
+            WHERE sm.product_id = i.product_id
+              AND sm.warehouse_id = i.warehouse_id
+              AND sm.movement_type IN ('issue', 'spoilage', 'transfer_out')
+              AND sm.created_at >= CURRENT_DATE - INTERVAL '30 days'
+        ) consumption ON true
+        WHERE i.quantity_available < p.reorder_point * 2
+        """ + where + """
+        ORDER BY
+            CASE WHEN consumption.daily_usage > 0
+                 THEN i.quantity_available / consumption.daily_usage
+                 ELSE 9999 END ASC
+        LIMIT 20
+    """
+    rows = _execute(sql, params)
+    if not rows:
+        return "All products are well-stocked. No reorder predictions needed at this time."
+    lines = ["Reorder Forecast — Products Approaching Stockout:"]
+    for r in rows:
+        daily = float(r['avg_daily_usage'])
+        stock = int(r['current_stock'])
+        lead = int(r['lead_time_days']) if r['lead_time_days'] else 14
+
+        if daily > 0:
+            days_until_out = int(stock / daily)
+            urgency = "CRITICAL" if days_until_out <= lead else "WARNING" if days_until_out <= lead * 2 else "MONITOR"
+        else:
+            days_until_out = -1  # no consumption data
+            urgency = "LOW USAGE"
+
+        supplier = r['supplier_name'] or 'Unassigned'
+        days_str = f"{days_until_out} days to stockout" if days_until_out >= 0 else "No recent consumption data"
+
+        lines.append(
+            f"  [{urgency}] {r['name']} ({r['sku']}) @ {r['warehouse_name']}: "
+            f"Stock={stock} | Daily Usage={daily:.1f}/day | {days_str} | "
+            f"Reorder Qty: {r['reorder_quantity']} | Supplier: {supplier} (Lead: {lead}d)"
+        )
+    return "\n".join(lines)

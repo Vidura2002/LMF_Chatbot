@@ -1,0 +1,27 @@
+
+# Lanka Milk Foods — LOCAL DEV docker-compose
+# Only runs ChromaDB in Docker. AI service, backend, frontend run locally.
+
+services:
+  # ──────────────────────────────────────────────────────────
+  # ChromaDB Vector Database
+  # ──────────────────────────────────────────────────────────
+  chromadb:
+    image: chromadb/chroma:0.5.23
+    container_name: lmf_chromadb
+    restart: unless-stopped
+    environment:
+      ANONYMIZED_TELEMETRY: "False"
+      ALLOW_RESET: "True"
+    volumes:
+      - chroma_data:/chroma/chroma
+    ports:
+      - "8001:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  chroma_data:

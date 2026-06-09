@@ -25,7 +25,7 @@ import { Inventory, Product, Warehouse, ExpiryRecord } from './database/entities
         entities: [User, Product, Warehouse, Inventory, ExpiryRecord],
         synchronize: false,  // always false in production — use migrations
         logging: config.get('NODE_ENV') === 'development',
-        ssl: config.get('NODE_ENV') === 'production' ? { rejectUnauthorized: false } : false,
+        ssl: config.get('DB_SSL', 'false') === 'true' ? { rejectUnauthorized: false } : false,
       }),
     }),
 

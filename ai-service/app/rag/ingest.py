@@ -124,7 +124,7 @@ def ingest_directory(
     total_chunks = 0
 
     for file_path in sorted(doc_dir.iterdir()):
-        if file_path.suffix not in (".txt", ".json", ".md"):
+        if file_path.suffix not in (".txt", ".json", ".md", ".pdf"):
             continue
 
         logger.info(f"Processing: {file_path.name}")
@@ -153,9 +153,22 @@ def ingest_directory(
 
 
 def _read_document(path: Path) -> str:
-    """Read document content, supporting txt/md and json formats."""
+    """Read document content, supporting txt/md, json, and pdf formats."""
     try:
-        if path.suffix == ".json":
+        if path.suffix == ".pdf":
+            try:
+                from pypdf import PdfReader
+            except ImportError:
+                logger.error("pypdf not installed — cannot read PDF files. pip install pypdf")
+                return ""
+            reader = PdfReader(str(path))
+            pages = []
+            for i, page in enumerate(reader.pages):
+                text = page.extract_text()
+                if text and text.strip():
+                    pages.append(f"--- Page {i + 1} ---\n{text.strip()}")
+            return "\n\n".join(pages)
+        elif path.suffix == ".json":
             with open(path, encoding="utf-8") as f:
                 data = json.load(f)
             # Support {"title": ..., "content": ...} or flat string

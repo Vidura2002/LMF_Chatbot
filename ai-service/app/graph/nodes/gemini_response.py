@@ -20,7 +20,7 @@ _llm = ChatGroq(
     model=settings.LLM_MODEL,
     api_key=settings.GROQ_API_KEY,
     temperature=0.2,
-    max_tokens=2048,
+    max_tokens=3000,  # allow richer responses with tables and formatting
 )
 
 # Fallback response when no context is available
@@ -38,9 +38,14 @@ NO_CONTEXT_RESPONSE = (
     reraise=True,
 )
 def _call_gemini(context: str) -> str:
-    """Call Gemini with retry on transient failures."""
+    """Call LLM with retry on transient failures.
+    SystemMessage carries all instructions (persona + formatting + accuracy rules).
+    HumanMessage carries only data (history + retrieved context + user query).
+    """
+    from app.graph.nodes.context_builder import GROUNDING_INSTRUCTION
+    system_prompt = f"{SYSTEM_PERSONA}\n\n{GROUNDING_INSTRUCTION}"
     messages = [
-        SystemMessage(content=SYSTEM_PERSONA),
+        SystemMessage(content=system_prompt),
         HumanMessage(content=context),
     ]
     response = _llm.invoke(messages)
@@ -66,15 +71,26 @@ def gemini_response_node(state: GraphState) -> GraphState:
         return GraphState(**{
             **state.model_dump(),
             "final_response": (
-                "Hello! I'm ARIA, the Lanka Milk Foods inventory intelligence assistant. "
-                "I can help you with:\n"
-                "• Current stock levels and availability\n"
-                "• Products nearing expiry\n"
-                "• Low stock alerts and reorder recommendations\n"
-                "• Warehouse status and operations\n"
-                "• Supplier information\n"
-                "• Procurement and shipment status\n"
-                "• Inventory policies and standard procedures\n\n"
+                "Hello! I'm **ARIA** (Automated Resource Intelligence Assistant), "
+                "your inventory intelligence partner at Lanka Milk Foods.\n\n"
+                "I can help you with a wide range of inventory and supply chain queries. "
+                "Here are some things you can ask me:\n\n"
+                "**Inventory & Stock**\n"
+                "- \"What is the current stock level of Fresh Milk 1L?\"\n"
+                "- \"Which products are running low on stock?\"\n"
+                "- \"Show me the full inventory summary\"\n\n"
+                "**Expiry & Quality**\n"
+                "- \"What products are expiring in the next 7 days?\"\n"
+                "- \"Show me expiry alerts for the Colombo warehouse\"\n\n"
+                "**Warehouses & Suppliers**\n"
+                "- \"What are the available warehouses?\"\n"
+                "- \"Tell me about our suppliers\"\n\n"
+                "**Operations & Procurement**\n"
+                "- \"What are the active procurement orders?\"\n"
+                "- \"Show me recent stock movements\"\n\n"
+                "**Policies & Procedures**\n"
+                "- \"What is our reorder policy?\"\n"
+                "- \"Explain the cold chain procedure\"\n\n"
                 "How can I assist you today?"
             ),
             "fallback_triggered": False,

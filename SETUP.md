@@ -1,44 +1,88 @@
 # Lanka Milk Foods AI Platform — Setup Guide
 
 ## Prerequisites
-- Docker Desktop (recommended) OR:
-  - Node.js 20+, Python 3.11+, PostgreSQL 15+, ChromaDB
+- Docker Desktop (for ChromaDB container)
+- Node.js 20+
+- Python 3.11+
+- Neon PostgreSQL account (already provisioned)
 
-## Quick Start (Docker — Recommended)
+## Local Development (Recommended)
+
+> This setup runs the **AI service locally** (with hot-reload for fast iteration),
+> **ChromaDB in Docker**, and uses **Neon cloud PostgreSQL** (no local database needed).
 
 ### 1. Configure environment variables
 ```bash
 # AI Service
 cp ai-service/.env.example ai-service/.env
-# Edit ai-service/.env — add your GEMINI_API_KEY
+# Edit ai-service/.env — add your GROQ_API_KEY and Neon DATABASE_URL
 
 # Backend
 cp backend/.env.example backend/.env
-# Edit backend/.env — set JWT_SECRET and other values
+# Edit backend/.env — set JWT_SECRET and Neon DB credentials
 ```
 
-### 2. Start all services
+### 2. Quick Start (one command)
 ```bash
-docker-compose up --build
+# Windows — double-click or run:
+start-dev.bat
 ```
 
 This starts:
-- PostgreSQL (port 5432) — with schema + seed data loaded automatically
-- ChromaDB (port 8001)
-- Python AI Service (port 8000)
-- NestJS Backend (port 3001)
-- React Frontend (port 3000)
-- Nginx reverse proxy (port 80)
+- ChromaDB in Docker (port 8001)
+- Python AI Service locally with `--reload` (port 8000)
+- NestJS Backend locally (port 3001)
+- React Frontend via Vite (port 3000)
+- PostgreSQL via Neon Cloud (no local setup needed)
 
-### 3. Ingest RAG documents (one-time setup)
+### 3. Manual Start (step by step)
+
+**Terminal 1 — ChromaDB (Docker):**
 ```bash
-docker-compose exec ai-service python -m app.rag.ingest
+docker-compose -f docker-compose.dev.yml up -d
 ```
 
-### 4. Access the application
+**Terminal 2 — AI Service (Python):**
+```bash
+cd ai-service
+python -m venv .venv
+.venv\Scripts\activate       # Linux/Mac: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+**Terminal 3 — Backend (NestJS):**
+```bash
+cd backend
+npm install
+npm run start:dev
+```
+
+**Terminal 4 — Frontend (React/Vite):**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+### 4. Ingest RAG documents (one-time setup)
+```bash
+cd ai-service
+.venv\Scripts\activate
+python -m app.rag.ingest
+```
+
+### 5. Access the application
 - **Frontend**: http://localhost:3000
 - **API Docs**: http://localhost:3001/api/docs
 - **AI Service Docs**: http://localhost:8000/docs
+- **ChromaDB**: http://localhost:8001
+
+### 6. Stop services
+```bash
+# Close each terminal window, then stop ChromaDB:
+docker-compose -f docker-compose.dev.yml down
+```
 
 ### Demo Login Credentials (password: `Password123!`)
 | Email | Role |
@@ -50,7 +94,21 @@ docker-compose exec ai-service python -m app.rag.ingest
 
 ---
 
-## Manual Setup (Without Docker)
+## Full Docker Deployment (Production / Demo)
+
+### 1. Start all services in Docker
+```bash
+docker-compose up --build
+```
+
+This starts everything in containers: ChromaDB, AI Service, Backend, Frontend, Nginx.
+
+### 2. Ingest RAG documents
+```bash
+docker-compose exec ai-service python -m app.rag.ingest
+```
+
+---
 
 ### Database
 ```bash

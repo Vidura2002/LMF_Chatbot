@@ -17,7 +17,7 @@ function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuthStore();
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   return (
-    <div className="flex h-screen bg-gray-950 overflow-hidden">
+    <div className="flex h-screen bg-surface overflow-hidden">
       <Sidebar />
       <main className="flex-1 overflow-hidden">{children}</main>
     </div>
@@ -61,7 +61,7 @@ export default function App() {
       <Toaster
         position="top-right"
         toastOptions={{
-          style: { background: '#1f2937', color: '#f9fafb', border: '1px solid #374151' },
+          style: { background: '#ffffff', color: '#111827', border: '1px solid #e5e7eb' },
         }}
       />
     </QueryClientProvider>

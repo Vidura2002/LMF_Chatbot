@@ -8,16 +8,16 @@ import toast from 'react-hot-toast';
 
 const NAV_ITEMS = [
   { to: '/dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/chat',       icon: Bot,             label: 'AI Assistant' },
-  { to: '/inventory',  icon: Package,         label: 'Inventory' },
-  { to: '/expiry',     icon: Clock,           label: 'Expiry Alerts' },
-  { to: '/warehouses', icon: Warehouse,       label: 'Warehouses' },
+  { to: '/chat',       icon: Bot,             label: 'Chat' },
+  { to: '/inventory',  icon: Package,         label: 'Inventory Table' },
+  { to: '/expiry',     icon: Clock,           label: 'Knowledge Base' },
+  { to: '/warehouses', icon: Warehouse,       label: 'Alerts' },
 ];
 
 const ROLE_BADGE_COLORS: Record<string, string> = {
-  admin:   'bg-purple-500/20 text-purple-400',
-  manager: 'bg-blue-500/20 text-blue-400',
-  analyst: 'bg-emerald-500/20 text-emerald-400',
+  admin:   'bg-purple-500/20 text-purple-300',
+  manager: 'bg-blue-500/20 text-blue-300',
+  analyst: 'bg-emerald-500/20 text-emerald-300',
   viewer:  'bg-gray-500/20 text-gray-400',
 };
 
@@ -32,22 +32,27 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="w-64 bg-gray-900 border-r border-gray-800 flex flex-col h-screen">
+    <aside className="w-64 bg-sidebar border-r border-sidebar-border flex flex-col h-screen">
       {/* Brand */}
-      <div className="p-5 border-b border-gray-800">
+      <div className="p-5 border-b border-sidebar-border">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-            <Bot className="w-5 h-5 text-emerald-400" />
+          <div className="w-9 h-9 rounded-xl bg-brand flex items-center justify-center">
+            <Bot className="w-5 h-5 text-white" />
           </div>
           <div>
-            <p className="text-sm font-bold text-white leading-none">Lanka Milk Foods</p>
-            <p className="text-xs text-emerald-400 mt-0.5">AI Intelligence Platform</p>
+            <p className="text-sm font-bold text-white leading-none">ARIA Intelligence</p>
+            <p className="text-xs text-gray-400 mt-0.5">Lanka Milk Foods</p>
           </div>
         </div>
       </div>
 
+      {/* Section label */}
+      <div className="px-5 pt-5 pb-2">
+        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Workspace</p>
+      </div>
+
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1">
+      <nav className="flex-1 px-3 pb-4 space-y-1">
         {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
           <NavLink
             key={to}
@@ -56,8 +61,8 @@ export function Sidebar() {
               clsx(
                 'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors',
                 isActive
-                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                  : 'text-gray-400 hover:text-white hover:bg-gray-800',
+                  ? 'bg-brand text-white font-medium'
+                  : 'text-gray-400 hover:text-white hover:bg-sidebar-light',
               )
             }
           >
@@ -68,10 +73,10 @@ export function Sidebar() {
       </nav>
 
       {/* User profile */}
-      <div className="p-4 border-t border-gray-800">
+      <div className="p-4 border-t border-sidebar-border">
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-8 h-8 rounded-xl bg-gray-700 flex items-center justify-center">
-            <User className="w-4 h-4 text-gray-300" />
+          <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-xs font-bold text-white">
+            {user?.fullName?.split(' ').map(n => n[0]).join('') || 'U'}
           </div>
           <div className="min-w-0">
             <p className="text-sm font-medium text-white truncate">{user?.fullName}</p>

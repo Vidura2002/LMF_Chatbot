@@ -16,12 +16,12 @@ export function SuggestedQueries({ onSelect }: { onSelect: (q: string) => void }
         <button
           key={label}
           onClick={() => onSelect(query)}
-          className="flex items-center gap-2 px-3 py-2.5 bg-gray-800 hover:bg-gray-700
-                     border border-gray-700 hover:border-gray-600 rounded-xl text-left
-                     transition-colors group"
+          className="flex items-center gap-2 px-3 py-2.5 bg-white hover:bg-gray-50
+                     border border-gray-200 hover:border-gray-300 rounded-xl text-left
+                     transition-colors group shadow-sm"
         >
-          <Icon className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-          <span className="text-xs text-gray-300 group-hover:text-white transition-colors">
+          <Icon className="w-4 h-4 text-brand flex-shrink-0" />
+          <span className="text-xs text-gray-600 group-hover:text-gray-900 transition-colors">
             {label}
           </span>
         </button>

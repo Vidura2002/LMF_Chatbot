@@ -35,12 +35,18 @@ export function DashboardPage() {
   });
 
   return (
-    <div className="p-6 space-y-6 overflow-y-auto">
-      <div>
-        <h1 className="text-xl font-bold text-white">Inventory Dashboard</h1>
-        <p className="text-sm text-gray-400 mt-1">
-          Real-time overview across all Lanka Milk Foods warehouses
-        </p>
+    <div className="p-6 space-y-6 overflow-y-auto h-full">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-gray-900">Operations Dashboard</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Live inventory across all warehouse nodes
+          </p>
+        </div>
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-200 bg-white">
+          <div className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span className="text-xs text-gray-600">All systems operational</span>
+        </div>
       </div>
 
       {/* Stats */}
@@ -54,16 +60,16 @@ export function DashboardPage() {
 
       {/* Charts + Expiry Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-gray-900 rounded-2xl border border-gray-800 p-5">
-          <h3 className="text-sm font-semibold text-white mb-4">Stock Availability by Product</h3>
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+          <h3 className="text-sm font-semibold text-gray-900 mb-4">Stock Availability by Product</h3>
           <StockLevelChart items={inventoryQuery.data ?? []} isLoading={inventoryQuery.isLoading} />
         </div>
 
-        <div className="bg-gray-900 rounded-2xl border border-gray-800 p-5">
+        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-white">Expiry Alerts</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Expiry Alert Panel</h3>
             {expiryQuery.data && expiryQuery.data.length > 0 && (
-              <span className="text-xs bg-orange-500/20 text-orange-400 border border-orange-500/30 rounded-full px-2 py-0.5">
+              <span className="text-xs bg-brand/10 text-brand border border-brand/20 rounded-full px-2 py-0.5">
                 {expiryQuery.data.length} items
               </span>
             )}
@@ -77,8 +83,8 @@ export function DashboardPage() {
 
       {/* Low Stock Alert */}
       {(lowStockQuery.data?.length ?? 0) > 0 && (
-        <div className="bg-red-950/20 rounded-2xl border border-red-500/20 p-5">
-          <h3 className="text-sm font-semibold text-red-400 mb-4">
+        <div className="bg-white rounded-2xl border border-brand/20 p-5 shadow-sm">
+          <h3 className="text-sm font-semibold text-brand mb-4">
             Low Stock Alert — {lowStockQuery.data!.length} products below reorder point
           </h3>
           <InventoryTable items={lowStockQuery.data!} isLoading={lowStockQuery.isLoading} />
@@ -86,8 +92,8 @@ export function DashboardPage() {
       )}
 
       {/* Full Inventory Table */}
-      <div className="bg-gray-900 rounded-2xl border border-gray-800 p-5">
-        <h3 className="text-sm font-semibold text-white mb-4">Full Inventory</h3>
+      <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-gray-900 mb-4">Full Inventory</h3>
         <InventoryTable
           items={inventoryQuery.data ?? []}
           isLoading={inventoryQuery.isLoading}

@@ -31,54 +31,54 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-surface flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-4">
-            <Bot className="w-8 h-8 text-emerald-400" />
+          <div className="w-16 h-16 rounded-2xl bg-brand flex items-center justify-center mx-auto mb-4 shadow-lg shadow-brand/20">
+            <Bot className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-white">Lanka Milk Foods</h1>
-          <p className="text-gray-400 mt-1">AI Inventory Intelligence Platform</p>
+          <h1 className="text-2xl font-bold text-gray-900">ARIA Intelligence</h1>
+          <p className="text-gray-500 mt-1">Lanka Milk Foods — AI Platform</p>
         </div>
 
         {/* Card */}
-        <div className="bg-gray-900 rounded-2xl border border-gray-800 p-8">
-          <h2 className="text-lg font-semibold text-white mb-6">Sign in to your account</h2>
+        <div className="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm">
+          <h2 className="text-lg font-semibold text-gray-900 mb-6">Sign in to your account</h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm text-gray-400 mb-1.5">Email address</label>
+              <label className="block text-sm text-gray-600 mb-1.5">Email address</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-gray-500 absolute left-3 top-3" />
+                <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@lankamlk.lk"
                   required
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+                  className="w-full bg-surface-muted border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm text-gray-400 mb-1.5">Password</label>
+              <label className="block text-sm text-gray-600 mb-1.5">Password</label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-gray-500 absolute left-3 top-3" />
+                <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+                  className="w-full bg-surface-muted border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 text-gray-900 placeholder-gray-400 text-sm focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 transition-colors"
                 />
               </div>
             </div>
 
             {error && (
-              <div className="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">
+              <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 border border-red-200 rounded-xl px-3 py-2">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 {error}
               </div>
@@ -87,15 +87,15 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-gray-700 text-white font-medium rounded-xl py-2.5 text-sm transition-colors"
+              className="w-full bg-brand hover:bg-brand-600 disabled:bg-gray-200 disabled:text-gray-400 text-white font-medium rounded-xl py-2.5 text-sm transition-colors shadow-md shadow-brand/20"
             >
               {isLoading ? 'Signing in...' : 'Sign in'}
             </button>
           </form>
 
           {/* Demo credentials */}
-          <div className="mt-6 pt-6 border-t border-gray-800">
-            <p className="text-xs text-gray-500 text-center mb-3">Demo credentials</p>
+          <div className="mt-6 pt-6 border-t border-gray-100">
+            <p className="text-xs text-gray-400 text-center mb-3">Demo credentials</p>
             <div className="grid grid-cols-2 gap-2">
               {[
                 { email: 'admin@lankamlk.lk', role: 'Admin' },
@@ -106,11 +106,11 @@ export function LoginPage() {
                 <button
                   key={e}
                   onClick={() => { setEmail(e); setPassword('Password123!'); }}
-                  className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg px-3 py-2 text-left transition-colors"
+                  className="text-xs bg-surface-muted hover:bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-left transition-colors"
                 >
-                  <span className="text-emerald-400 font-medium">{role}</span>
+                  <span className="text-brand font-medium">{role}</span>
                   <br />
-                  <span className="text-gray-500">{e}</span>
+                  <span className="text-gray-400">{e}</span>
                 </button>
               ))}
             </div>
